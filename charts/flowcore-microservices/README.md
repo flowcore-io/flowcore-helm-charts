@@ -95,6 +95,8 @@ Sidecars without an explicit `repo` inherit the repository of their deployment.
 | `deployments.<microservice>.deployment.maxSurge`                            | The maximum number of pods that can be scheduled above the desired number of pods [integer]        |       |
 | `deployments.<microservice>.deployment.maxUnavailable`                      | The maximum number of pods that can be unavailable during the update process [integer]             |       |
 | `deployments.<microservice>.deployment.repository`                          | Overrides `imageRepository` for this microservice only, e.g. `ghcr.io/flowcore-io` [string]        |       |
+| `deployments.<microservice>.deployment.minReadySeconds` | Optional seconds a pod must stay ready before it is available; omitted by default, explicit 0 supported [integer] | |
+| `deployments.<microservice>.deployment.terminationGracePeriodSeconds` | Optional pod termination grace period in seconds, including preStop execution; omitted by default, explicit 0 supported [integer] | |
 | `deployments.<microservice>.deployment.image`                               | The image name to use for this microservice, excluding the repository [string]                     |       |
 | `deployments.<microservice>.deployment.tag`                                 | The image tag to use for this microservice [string]                                                |       |
 | `deployments.<microservice>.deployment.digest`                              | Optional immutable sha256 image digest; when set, the runtime image uses the digest while tag remains the version label [string] |       |
@@ -144,6 +146,8 @@ Sidecars without an explicit `repo` inherit the repository of their deployment.
 | `deployments.<microservice>.volumes.<name>.mainMount`                       | Whether this volume is mounted to the main container, optional [yes, no] defaults to yes           |       |
 | `deployments.<microservice>.volumes.<name>.type`                            | The type of volume to use [configMap, secret, emptyDir]                                            |       |
 | `deployments.<microservice>.affinity`                                       | Affinity configuration for this microservice                                                       |       |
+| `deployments.<microservice>.lifecycle` | Optional Kubernetes lifecycle hooks for the main container; omitted by default | |
+| `deployments.<microservice>.startupProbe` | Optional Kubernetes startup probe for the main container; omitted by default | |
 | `deployments.<microservice>.livenessProbe`                                  | Liveness probe configuration for this microservice                                                 |       |
 | `deployments.<microservice>.readinessProbe`                                 | Readiness probe configuration for this microservice                                                |       |
 | `deployments.<microservice>.castAiSpot`                                     | Configure service for spot instance prefer or required                                             |       |
@@ -154,3 +158,37 @@ Sidecars without an explicit `repo` inherit the repository of their deployment.
 | `deployments.<microservice>.hpa.maxReplicas`                                | The maximum number of replicas to deploy for this microservice [integer]                           |       |
 | `deployments.<microservice>.hpa.cpu`                                        | The CPU threshold for the Horizontal Pod Autoscaler [integer]                                      |       |
 | `deployments.<microservice>.hpa.memory`                                     | The memory threshold for the Horizontal Pod Autoscaler [integer]                                   |       |
+
+## Startup and graceful termination
+
+These fields are optional. Omitting them preserves the existing rendered manifests.
+Set `minReadySeconds` and `terminationGracePeriodSeconds` under `deployment`.
+Set `lifecycle` and `startupProbe` at the service level, alongside `readinessProbe`.
+Lifecycle hooks and the startup probe apply only to the main container.
+
+```yaml
+deployments:
+  api:
+    enabled: true
+    deployment:
+      image: my-api
+      tag: "1.0.0"
+      minReadySeconds: 10
+      terminationGracePeriodSeconds: 60
+    lifecycle:
+      preStop:
+        exec:
+          command: ["/bin/sh", "-c", "sleep 10"]
+    startupProbe:
+      httpGet:
+        path: /health
+        port: 3000
+      periodSeconds: 5
+      failureThreshold: 30
+```
+
+Choose hooks and timings for your application. The example requires `/bin/sh`
+and `sleep` in the image. Allow enough termination grace time for both the
+`preStop` hook and application shutdown. These settings alone do not guarantee
+zero downtime; readiness checks, shutdown behavior, routing and rollout strategy
+must also suit the workload.

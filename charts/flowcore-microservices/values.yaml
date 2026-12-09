@@ -54,6 +54,10 @@ deployments: {}
 #      maxSurge: "25%"
 ## @extra deployments.<microservice>.deployment.maxUnavailable The maximum number of pods that can be unavailable during the update process [integer]
 #      maxUnavailable: 0
+## @extra deployments.<microservice>.deployment.minReadySeconds Optional seconds a pod must stay ready before it is available; omitted by default, explicit 0 supported [integer]
+#      minReadySeconds: 10
+## @extra deployments.<microservice>.deployment.terminationGracePeriodSeconds Optional pod termination grace period in seconds, including preStop execution; omitted by default, explicit 0 supported [integer]
+#      terminationGracePeriodSeconds: 60
 ## @extra deployments.<microservice>.deployment.image The image name to use for this microservice, excluding the repository [string]
 #      image: "auth-api-key-commands"
 ## @extra deployments.<microservice>.deployment.tag The image tag to use for this microservice [string]
@@ -137,6 +141,18 @@ deployments: {}
 ## @extra deployments.<microservice>.volumes.<name>.mainMount Whether this volume is mounted to the main container, optional [yes, no] defaults to yes
 ## @extra deployments.<microservice>.volumes.<name>.type The type of volume to use [configMap, secret, emptyDir]
 ## @extra deployments.<microservice>.affinity Affinity configuration for this microservice
+## @extra deployments.<microservice>.lifecycle Optional Kubernetes lifecycle hooks for the main container; omitted by default
+#    lifecycle:
+#      preStop:
+#        exec:
+#          command: ["/bin/sh", "-c", "sleep 10"]
+## @extra deployments.<microservice>.startupProbe Optional Kubernetes startup probe for the main container; omitted by default
+#    startupProbe:
+#      httpGet:
+#        path: /health
+#        port: 3000
+#      periodSeconds: 5
+#      failureThreshold: 30
 ## @extra deployments.<microservice>.livenessProbe Liveness probe configuration for this microservice
 ## @extra deployments.<microservice>.readinessProbe Readiness probe configuration for this microservice
 ## @extra deployments.<microservice>.castAiSpot Configure service for spot instance prefer or required
