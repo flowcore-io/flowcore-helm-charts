@@ -59,6 +59,9 @@ metadata:
   {{- end }}
 spec:
   replicas: {{ $replicas }}
+  {{- if and (hasKey $spec.deployment "minReadySeconds") (ne $spec.deployment.minReadySeconds nil) }}
+  minReadySeconds: {{ $spec.deployment.minReadySeconds }}
+  {{- end }}
   strategy:
     type: {{ $strategyType }}
     {{- if eq $strategyType "RollingUpdate" }}
@@ -108,6 +111,9 @@ spec:
       {{- end }}
     spec:
       restartPolicy: {{ $spec.restartPolicy | default "Always" }}
+      {{- if and (hasKey $spec.deployment "terminationGracePeriodSeconds") (ne $spec.deployment.terminationGracePeriodSeconds nil) }}
+      terminationGracePeriodSeconds: {{ $spec.deployment.terminationGracePeriodSeconds }}
+      {{- end }}
       {{- /* Handle CastAI spot instance configurations */ -}}
       {{- if eq $castAiSpot "required" }}
       nodeSelector:
@@ -261,6 +267,14 @@ spec:
               containerPort: {{ $portSpec.port }}
             {{- end }}
             {{- end }}
+          {{- if $spec.lifecycle }}
+          lifecycle:
+          {{- $spec.lifecycle | toYaml | nindent 12 }}
+          {{- end }}
+          {{- if $spec.startupProbe }}
+          startupProbe:
+          {{- $spec.startupProbe | toYaml | nindent 12 }}
+          {{- end }}
           {{- if $spec.livenessProbe }}
           livenessProbe:
           {{- $spec.livenessProbe | toYaml | nindent 12 }}
