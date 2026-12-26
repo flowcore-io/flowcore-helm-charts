@@ -255,6 +255,9 @@ spec:
               {{- if $volumeSpec.subPath }}
               subPath: {{ $volumeSpec.subPath }}
               {{- end }}
+              {{- if $volumeSpec.readOnly }}
+              readOnly: true
+              {{- end }}
             {{- end }}
           {{- end }}
           {{- end }}
@@ -402,6 +405,10 @@ spec:
           {{- if eq $volumeSpec.type "configMap" }}
           configMap:
             name: {{ $volumeMountName }}
+            {{- with $volumeSpec.items }}
+            items:
+              {{- toYaml . | nindent 14 }}
+            {{- end }}
           {{- end }}
           {{- if eq $volumeSpec.type "emptyDir" }}
           emptyDir: {}
