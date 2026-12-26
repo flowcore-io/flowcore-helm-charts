@@ -142,6 +142,8 @@ Sidecars without an explicit `repo` inherit the repository of their deployment.
 | `deployments.<microservice>.volumes.<name>.config`                          | Config Map to use for this volume                                                                  |       |
 | `deployments.<microservice>.volumes.<name>.secret`                          | Secret to use for this volume                                                                      |       |
 | `deployments.<microservice>.volumes.<name>.mountPath`                       | The mount path to use for this volume                                                              |       |
+| `deployments.<microservice>.volumes.<name>.readOnly`                       | Mount the volume read-only in the main container                                                  |       |
+| `deployments.<microservice>.volumes.<name>.items`                          | ConfigMap key and path mappings. Omit to mount all keys                                           |       |
 | `deployments.<microservice>.volumes.<name>.subPath`                         | The sub path to use for this volume, optional                                                      |       |
 | `deployments.<microservice>.volumes.<name>.mainMount`                       | Whether this volume is mounted to the main container, optional [yes, no] defaults to yes           |       |
 | `deployments.<microservice>.volumes.<name>.type`                            | The type of volume to use [configMap, secret, emptyDir]                                            |       |

@@ -28,6 +28,18 @@ entries:
   flowcore-microservices:
   - apiVersion: v2
     appVersion: 2.4.4
+    created: "2026-12-26T09:36:03.409297Z"
+    description: A helm chart template for deploying multiple flowcore microservices
+      in a domain
+    digest: fb6de707b59845f68f0add422d37e7358fbd10cac90ea6d290a27ad45750d3e0
+    icon: https://avatars.githubusercontent.com/u/114778675?s=200&v=4
+    name: flowcore-microservices
+    type: application
+    urls:
+    - https://flowcore-io.github.io/flowcore-helm-charts/flowcore-microservices-2.11.0.tgz
+    version: 2.11.0
+  - apiVersion: v2
+    appVersion: 2.4.4
     created: "2026-12-09T21:21:41.068489Z"
     description: A helm chart template for deploying multiple flowcore microservices
       in a domain
@@ -8349,4 +8361,4 @@ entries:
     urls:
     - https://flowcore-io.github.io/flowcore-helm-charts/flowcore-secret-requester-1.1.0.tgz
     version: 1.1.0
-generated: "2026-12-09T21:21:41.058231Z"
+generated: "2026-12-26T09:36:03.40864Z"
